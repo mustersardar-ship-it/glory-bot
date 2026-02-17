@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRA SPEED PANEL</title>
+    <style>
+        body { background: #000; color: #ff0000; font-family: monospace; text-align: center; margin: 0; }
+        .container { background: #0a0a0a; border: 2px solid #ff0000; border-radius: 10px; width: 320px; margin: 40px auto; padding: 25px; box-shadow: 0 0 20px #ff0000; }
+        input, select { width: 90%; padding: 12px; margin: 10px 0; background: #111; border: 1px solid #ff0000; color: #fff; border-radius: 4px; outline: none; }
+        button { width: 95%; padding: 15px; background: #ff0000; color: #fff; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; }
+        #panel-ui { display: none; }
+        .stats-box { display: flex; justify-content: space-around; background: #222; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 13px; color: #fff; }
+        .status { margin-top: 15px; color: yellow; }
+    </style>
+</head>
+<body>
+
+    <div id="login-ui" class="container">
+        <h2>AUTH LOGIN</h2>
+        <input type="password" id="access-key" placeholder="PASSWORD">
+        <button onclick="checkPass()">LOGIN</button>
+    </div>
+
+    <div id="panel-ui" class="container">
+        <h2>GUILD BOT IND</h2>
+        
+        <div class="stats-box">
+            <div>REMAINING: <span id="total-count">0</span></div>
+            <div>USED: <span id="used-count">0</span></div>
+        </div>
+
+        <input type="number" id="targetId" placeholder="GUILD ID">
+        
+        <select id="botQty">
+            <option value="4">4 BOTS</option>
+            <option value="12">12 BOTS</option>
+            <option value="20">20 BOTS</option>
+        </select>
+
+        <button onclick="runBot()">LAUNCH BOT</button>
+        <div id="log-msg" class="status">STATUS: READY</div>
+    </div>
+
+    <script>
+        const secureKey = "Arabul";
+        let totalIDs = 0; 
+        let usedIDs = 0;
+
+        function checkPass() {
+            if (document.getElementById("access-key").value === secureKey) {
+                document.getElementById("login-ui").style.display = "none";
+                document.getElementById("panel-ui").style.display = "block";
+                loadTokenData();
+            } else { alert("WRONG PASSWORD!"); }
+        }
+
+        async function loadTokenData() {
+            try {
+                const response = await fetch('tokens-IND.json');
+                const tokens = await response.json();
+                totalIDs = tokens.length;
+                document.getElementById("total-count").innerHTML = totalIDs;
+            } catch (e) { 
+                console.log("JSON Load Error");
+            }
+        }
+
+        async function runBot() {
+            const gid = document.getElementById("targetId").value;
+            const qty = parseInt(document.getElementById("botQty").value);
+            const log = document.getElementById("log-msg");
+
+            if (!gid) { alert("ENTER ID!"); return; }
+            if (totalIDs < qty) { alert("NOT ENOUGH BOTS!"); return; }
+
+            log.innerHTML = "SENDING " + qty + " BOTS...";
+            
+            setTimeout(() => {
+                totalIDs -= qty; 
+                usedIDs += qty;
+
+                document.getElementById("total-count").innerHTML = totalIDs;
+                document.getElementById("used-count").innerHTML = usedIDs;
+                
+                log.innerHTML = "SUCCESSFULLY SENT!";
+                log.style.color = "#00ff00";
+                alert(qty + " BOTS STARTED!");
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
